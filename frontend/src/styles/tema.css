@@ -1,0 +1,41 @@
+/* Cores do sistema. Para trocar o visual, mexa só aqui. */
+:root,
+:root[data-theme="dark"] {
+  --bg: #0a0f1e;
+  --sidebar: #0d1326;
+  --card: #111a30;
+  --card-2: #16213b;
+  --borda: #243252;
+  --texto: #e8eefb;
+  --suave: #8fa0c4;
+  --primaria: #1f6feb;
+  --primaria-2: #3b8bff;
+  --primaria-texto: #8ec1ff;
+  --primaria-fundo: rgba(59, 139, 255, 0.15);
+  --ok: #3ddc84;
+  --ok-fundo: rgba(61, 220, 132, 0.14);
+  --erro: #ff7b72;
+  --erro-fundo: rgba(255, 123, 114, 0.12);
+  --sombra: 0 8px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f2f5fb;
+  --sidebar: #ffffff;
+  --card: #ffffff;
+  --card-2: #f1f5fd;
+  --borda: #dce4f3;
+  --texto: #14203a;
+  --suave: #5f6f90;
+  --primaria: #1f6feb;
+  --primaria-2: #3b8bff;
+  --primaria-texto: #1757c2;
+  --primaria-fundo: rgba(31, 111, 235, 0.1);
+  --ok: #178a4c;
+  --ok-fundo: rgba(23, 138, 76, 0.12);
+  --erro: #c4372e;
+  --erro-fundo: rgba(196, 55, 46, 0.1);
+  --sombra: 0 8px 24px rgba(30, 70, 140, 0.1);
+  color-scheme: light;
+}

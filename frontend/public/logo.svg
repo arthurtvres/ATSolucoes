@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="440 150 820 580" role="img" aria-label="Logo AT">
+  <defs>
+    <linearGradient id="arco" x1="540" y1="0" x2="1105" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff1a2d" />
+      <stop offset="0.45" stop-color="#e0325a" />
+      <stop offset="0.62" stop-color="#7a3bc9" />
+      <stop offset="1" stop-color="#1a6dff" />
+    </linearGradient>
+    <linearGradient id="arco-baixo" x1="545" y1="0" x2="1097" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff1a2d" />
+      <stop offset="0.4" stop-color="#d93a66" />
+      <stop offset="0.6" stop-color="#6a3fd6" />
+      <stop offset="1" stop-color="#2a55ff" />
+    </linearGradient>
+    <linearGradient id="letra-t" x1="0" y1="307" x2="0" y2="537" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6f6f9" />
+      <stop offset="1" stop-color="#d6d6de" />
+    </linearGradient>
+    <linearGradient id="risco" x1="540" y1="0" x2="915" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff1a2d" />
+      <stop offset="1" stop-color="#ff6a2d" />
+    </linearGradient>
+  </defs>
+
+  <!-- arco de cima -->
+  <path fill="url(#arco)" d="M543 375 C640 230 780 178 880 177 C1010 177 1105 255 1106 345 C1106 375 1098 405 1085 433 C1090 380 1070 300 1000 245 C930 195 840 190 760 210 C680 232 600 290 543 375 Z" />
+  <!-- arco de baixo -->
+  <path fill="url(#arco-baixo)" d="M545 555 C590 660 690 710 780 709 C920 708 1030 630 1097 539 C1030 600 950 660 830 683 C730 702 640 688 580 640 C562 625 551 592 545 555 Z" />
+
+  <!-- letra A -->
+  <path fill="#ff1428" d="M459 537 L527 475 L655 326 Q670 308 696 307 L750 308 L797 537 L721 537 L704 429 Q620 455 538 537 Z" />
+  <!-- letra T -->
+  <path fill="url(#letra-t)" d="M880 307 L1090 307 L1076 352 L1012 352 L957 537 L876 537 L931 352 L866 352 Z" />
+  <!-- risco que cruza as letras -->
+  <path fill="url(#risco)" d="M540 537 C650 425 790 372 915 380 C790 381 660 422 546 466 Z" />
+  <path fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" d="M548 468 C650 408 780 374 936 382" />
+
+  <!-- quadradinhos azuis -->
+  <polygon fill="#1a6dff" points="1170,393 1221,393 1203,434 1153,434" />
+  <polygon fill="#1360f2" points="1103,435 1153,435 1134,475 1087,475" />
+  <polygon fill="#1c4fe0" points="1203,435 1241,435 1222,472 1190,472" />
+  <polygon fill="#1d5bf0" points="1141,474 1184,474 1168,512 1125,512" />
+</svg>

@@ -1,0 +1,511 @@
+﻿/* ---------- título da página ---------- */
+.titulo-pagina h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+}
+
+.titulo-pagina .traco {
+  color: var(--primaria-2);
+}
+
+.titulo-pagina p {
+  margin: 4px 0 0;
+  color: var(--suave);
+}
+/* ---------- aba Configuração ---------- */
+.configuracao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  max-width: 640px;
+}
+
+.configuracao h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.ajuda {
+  margin: 0;
+  color: var(--suave);
+}
+
+.ajuda strong {
+  color: var(--texto);
+}
+
+.config-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.config-form select {
+  min-width: 84px;
+}
+
+.sucesso {
+  margin: 0;
+  color: var(--ok);
+}
+/* ---------- indicadores ---------- */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.indicador {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  overflow: hidden;
+}
+
+.indicador-icone {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primaria-fundo);
+  border: 1px solid var(--primaria-2);
+  color: var(--primaria-texto);
+}
+
+.indicador-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.indicador-texto span {
+  color: var(--suave);
+}
+
+.indicador-texto strong {
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* ---------- painel da tabela ---------- */
+.painel {
+  overflow: hidden;
+}
+
+.painel-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.painel-topo h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.painel-topo h2 svg {
+  color: var(--primaria-texto);
+}
+
+.painel-ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--card-2);
+  color: var(--suave);
+}
+
+.busca input {
+  width: 230px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+}
+
+.popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--sombra);
+}
+
+.popover > button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.popover > button:hover:not(:disabled) {
+  background: var(--card-2);
+}
+
+.popover > button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.menu-linha {
+  position: relative;
+}
+
+/* ---------- tabelas ---------- */
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela thead th {
+  background: var(--card-2);
+  color: var(--suave);
+  font-weight: 500;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tabela tbody td {
+  border-top: 1px solid var(--borda);
+}
+
+.tabela .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabela .cod {
+  width: 1%;
+  color: var(--suave);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tabela .nome {
+  font-weight: 500;
+}
+
+.tabela .forte {
+  font-weight: 700;
+}
+
+.col-seta {
+  width: 44px;
+  padding-right: 0 !important;
+}
+
+.linha {
+  cursor: pointer;
+}
+
+.linha:hover,
+.linha.aberta {
+  background: var(--primaria-fundo);
+}
+
+.linha.simples {
+  cursor: default;
+}
+
+.seta svg {
+  transition: transform 0.15s;
+}
+
+.seta[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.icone-botao {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.icone-botao:hover {
+  background: var(--card-2);
+  color: var(--texto);
+}
+
+/* linha aberta com os títulos */
+.detalhe > td {
+  padding: 0 !important;
+  background: var(--card-2);
+}
+
+.detalhe-tabela {
+  width: calc(100% - 58px);
+  margin: 6px 14px 14px 44px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.detalhe-tabela th,
+.detalhe-tabela td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--borda);
+}
+
+.detalhe-tabela th {
+  color: var(--suave);
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.detalhe-tabela .num {
+  text-align: right;
+}
+
+.detalhe-tabela .cod {
+  color: var(--suave);
+  font-weight: 600;
+}
+
+.detalhe-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- contato e botão de enviar ---------- */
+.contatos {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--card-2);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.pilula.zap {
+  background: var(--ok-fundo);
+  border-color: transparent;
+  color: var(--ok);
+}
+
+.pilula.off {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.botao-enviar {
+  padding: 7px 12px;
+  font-size: 0.85rem;
+}
+
+/* ---------- estados ---------- */
+.vazio {
+  margin: 0;
+  padding: 36px 0;
+  text-align: center;
+  color: var(--suave);
+}
+
+.aviso-erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--erro-fundo);
+  border-color: var(--erro);
+  color: var(--erro);
+}
+
+@media (max-width: 700px) {
+  .titulo-pagina h1 {
+    font-size: 1.4rem;
+  }
+
+  .busca input {
+    width: 160px;
+  }
+}
+
+/* ---------- agrupar por (botões soltos no topo) ---------- */
+.segmentos {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--card-2);
+}
+
+.segmento {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--suave);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmento:hover {
+  color: var(--texto);
+}
+
+.segmento.ativo {
+  background: var(--primaria);
+  color: #fff;
+  font-weight: 600;
+}
+
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--card-2);
+  color: var(--suave);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip-filtro.ativo {
+  border-color: var(--primaria-2);
+  background: var(--primaria-fundo);
+  color: var(--primaria-texto);
+  font-weight: 600;
+}
+
+/* ---------- bloco de filtros (separado da lista) ---------- */
+.filtros-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+/* ---------- botão de PDF dentro da linha aberta ---------- */
+.detalhe-acoes {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 14px 0;
+}
+
+.detalhe-acoes .botao {
+  padding: 7px 12px;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.detalhe-conteudo .detalhe-tabela {
+  margin-top: 8px;
+}
+
+/* ---------- seletor de empresa ---------- */
+.filtros-esquerda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.campo-empresa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--suave);
+}
+
+.campo-empresa select {
+  max-width: 280px;
+  color: var(--texto);
+}
+
+/* ---------- título de coluna que ordena ---------- */
+.ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ordenar svg {
+  opacity: 0.35;
+}
+
+.ordenar:hover svg {
+  opacity: 0.8;
+}
+
+.ordenar.ativa {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.ordenar.ativa svg {
+  opacity: 1;
+  color: var(--primaria-2);
+}
