@@ -88,6 +88,28 @@ export function ordenar(itens, pegarValor, direcao) {
   });
 }
 
+// Última cobrança de um cliente: o texto da coluna e até quando o envio fica travado.
+// ultimoIso: "2026-12-03T16:54:22" (ou nada, se nunca foi cobrado). intervalo: dias entre cobranças.
+export function situacaoCobranca(ultimoIso, intervalo) {
+  if (!ultimoIso) return { texto: "Nunca cobrado", liberadoEm: null };
+
+  const dia = new Date(ultimoIso);
+  dia.setHours(0, 0, 0, 0);
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const dias = Math.round((hoje - dia) / 86400000);
+
+  const texto = dias <= 0 ? "Cobrado hoje" : dias === 1 ? "Cobrado ontem" : `Cobrado há ${dias} dias`;
+
+  let liberadoEm = null;
+  if (intervalo > 0 && dias < intervalo) {
+    const liberado = new Date(dia);
+    liberado.setDate(liberado.getDate() + intervalo);
+    liberadoEm = liberado.toLocaleDateString("pt-BR");
+  }
+  return { texto, liberadoEm };
+}
+
 // Data limite de vencimento: hoje menos X dias, no formato dd/mm/aaaa.
 export function dataLimite(dias) {
   const d = new Date();

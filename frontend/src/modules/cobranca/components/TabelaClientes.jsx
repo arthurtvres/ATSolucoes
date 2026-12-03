@@ -8,7 +8,8 @@ import DetalheTitulos from "./DetalheTitulos";
 import MenuLinha from "./MenuLinha";
 
 // Visão principal: uma linha por cliente. Clicar na linha mostra os títulos dele.
-export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar }) {
+// situacaoDe(clienteId) → { texto: "Cobrado há 3 dias", liberadoEm: "10/12/2026" | null }
+export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar, onEnviar, situacaoDe }) {
   const [abertos, setAbertos] = useState(() => new Set());
 
   function alternar(chave) {
@@ -41,6 +42,7 @@ export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar }) 
             <ColunaOrdenavel campo="media" ordem={ordem} onOrdenar={onOrdenar}>
               Média de atraso
             </ColunaOrdenavel>
+            <th>Última cobrança</th>
             <th>Contato</th>
             <th></th>
             <th></th>
@@ -49,6 +51,7 @@ export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar }) 
         <tbody>
           {grupos.map((g) => {
             const aberto = abertos.has(g.chave);
+            const cobranca = situacaoDe(g.chave);
             return (
               <Fragment key={g.chave}>
                 <tr className={aberto ? "linha aberta" : "linha"} onClick={() => alternar(g.chave)}>
@@ -61,12 +64,19 @@ export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar }) 
                   <td className="nome">{g.nome}</td>
                   <td className="num forte">{moeda(g.total)}</td>
                   <td>{plural(g.titulos.length, "título", "títulos")}</td>
-                  <td>{g.media} dias</td>
+                  <td>{plural(g.media, "dia", "dias")}</td>
+                  <td className={cobranca.liberadoEm ? "ultima-cobranca recente" : "ultima-cobranca"}>
+                    {cobranca.texto}
+                  </td>
                   <td>
                     <Contato email={g.email} whatsapp={g.whatsapp} />
                   </td>
                   <td>
-                    <BotaoEnviar semContato={!g.email && !g.whatsapp} />
+                    <BotaoEnviar
+                      email={g.email}
+                      liberadoEm={cobranca.liberadoEm}
+                      onClick={() => onEnviar(g.chave)}
+                    />
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <MenuLinha
@@ -79,7 +89,7 @@ export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar }) 
                 </tr>
                 {aberto && (
                   <tr className="detalhe">
-                    <td colSpan={9}>
+                    <td colSpan={10}>
                       <DetalheTitulos titulos={g.titulos} clienteId={g.chave} empresaId={empresaId} />
                     </td>
                   </tr>

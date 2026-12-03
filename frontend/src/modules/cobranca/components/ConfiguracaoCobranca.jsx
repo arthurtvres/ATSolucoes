@@ -2,8 +2,9 @@ import { useState } from "react";
 import { dataLimite } from "../regras";
 
 const OPCOES = [1, 2, 3, 5, 7, 10, 15, 20, 30, 45, 60, 90, 120, 180, 365];
+const rotuloDias = (d) => `${d} ${d === 1 ? "dia" : "dias"}`;
 
-// Aba "Configuração": quantos dias de atraso até um título entrar na cobrança.
+// Card 01: quantos dias de atraso até um título entrar na cobrança.
 export default function ConfiguracaoCobranca({ dias, salvando, salvo, onSalvar }) {
   const [valor, setValor] = useState(dias);
 
@@ -15,32 +16,47 @@ export default function ConfiguracaoCobranca({ dias, salvando, salvo, onSalvar }
   }
 
   return (
-    <section className="cartao configuracao">
-      <h2>Quando começar a cobrar</h2>
-      <p className="ajuda">
-        Só aparecem na lista os títulos com pelo menos esta quantidade de dias de atraso.
-      </p>
+    <section className="cartao config-card">
+      <header>
+        <h2>01. Início da cobrança</h2>
+        <p className="config-descricao">
+          Defina quando os títulos vencidos passam a aparecer na lista de cobrança.
+        </p>
+      </header>
 
-      <form className="config-form" onSubmit={enviar}>
-        <label htmlFor="dias">Cobrar a partir de</label>
-        <select id="dias" value={valor} onChange={(e) => setValor(Number(e.target.value))}>
-          {opcoes.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
-        <span>dias de atraso</span>
-        <button className="botao botao-primario" disabled={salvando || valor === dias}>
-          {salvando ? "Salvando..." : "Salvar"}
-        </button>
+      <form className="config-corpo" onSubmit={enviar}>
+        <div className="config-linha">
+          <label htmlFor="dias">Cobrar a partir de</label>
+          <select
+            id="dias"
+            className="select-destaque"
+            value={valor}
+            onChange={(e) => setValor(Number(e.target.value))}
+          >
+            {opcoes.map((d) => (
+              <option key={d} value={d}>
+                {rotuloDias(d)}
+              </option>
+            ))}
+          </select>
+          <span>de atraso</span>
+        </div>
+
+        <div className="config-separador" />
+
+        <p className="config-resultado">
+          Somente títulos vencidos até <strong className="data-destaque">{dataLimite(valor)}</strong>{" "}
+          serão cobrados.
+        </p>
+
+        {salvo && <p className="sucesso">Alterações salvas. A lista de títulos foi atualizada.</p>}
+
+        <div className="config-rodape">
+          <button className="botao-pill" disabled={salvando || valor === dias}>
+            {salvando ? "Salvando..." : "Salvar alterações"}
+          </button>
+        </div>
       </form>
-
-      <p className="ajuda">
-        Hoje isso quer dizer: títulos vencidos até <strong>{dataLimite(valor)}</strong>.
-      </p>
-
-      {salvo && <p className="sucesso">Configuração salva. A lista de títulos foi atualizada.</p>}
     </section>
   );
 }

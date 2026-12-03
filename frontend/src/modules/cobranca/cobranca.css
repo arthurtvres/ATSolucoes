@@ -14,39 +14,6 @@
   color: var(--suave);
 }
 /* ---------- aba Configuração ---------- */
-.configuracao {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px 24px;
-  max-width: 640px;
-}
-
-.configuracao h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.ajuda {
-  margin: 0;
-  color: var(--suave);
-}
-
-.ajuda strong {
-  color: var(--texto);
-}
-
-.config-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.config-form select {
-  min-width: 84px;
-}
-
 .sucesso {
   margin: 0;
   color: var(--ok);
@@ -508,4 +475,408 @@
 .ordenar.ativa svg {
   opacity: 1;
   color: var(--primaria-2);
+}
+
+/* ---------- aviso de modo teste ---------- */
+.aviso-teste {
+  padding: 12px 16px;
+  border: 1px solid rgba(234, 179, 8, 0.55);
+  background: rgba(234, 179, 8, 0.12);
+  border-radius: 10px;
+}
+
+.cartao.aviso-teste {
+  border-radius: 14px;
+}
+
+/* ---------- janela de confirmação do envio ---------- */
+.modal-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.modal {
+  width: min(460px, 100%);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--sombra);
+}
+
+.modal h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.modal p {
+  margin: 0;
+}
+
+.modal-dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.modal-dados dt {
+  color: var(--suave);
+}
+
+.modal-dados dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.modal-erro {
+  color: var(--erro);
+}
+
+.modal-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.tabela-bloqueados {
+  width: 100%;
+  margin: 0;
+}
+
+/* ---------- busca de cliente com lista de sugestões ---------- */
+.busca-cliente {
+  position: relative;
+  flex: 0 0 180px;
+}
+
+.busca-cliente input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--card-2);
+}
+
+.sugestoes {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: min(520px, 90vw);
+  z-index: 20;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--sombra);
+}
+
+.sugestoes button {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sugestoes button:hover:not(:disabled) {
+  background: var(--card-2);
+}
+
+.sugestoes button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sugestoes .cod {
+  min-width: 56px;
+  color: var(--suave);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sugestao-nome {
+  flex: 1;
+}
+
+.sugestao-nome small,
+.sugestao-usado,
+.sugestao-vazia {
+  color: var(--suave);
+}
+
+.sugestao-vazia {
+  padding: 8px 10px;
+}
+
+
+
+/* ---------- aba Configuração: cards numerados ---------- */
+.config-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+.config-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.config-descricao {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+.config-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.config-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+}
+
+.select-destaque {
+  padding: 6px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.06);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.select-destaque:hover {
+  border-color: var(--primaria-2);
+}
+
+.config-resultado {
+  margin: 0;
+}
+
+.data-destaque {
+  color: var(--primaria-2);
+  font-weight: 700;
+}
+
+.config-rodape {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.botao-pill {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primaria-fundo);
+  color: var(--primaria-texto);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-pill:hover:not(:disabled) {
+  background: var(--primaria);
+  color: #fff;
+}
+
+.botao-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo > label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* campos da Configuração: fundo quase transparente, sem o cinza forte */
+.campo > input,
+.config-card .busca-cliente input {
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.06);
+}
+
+.campo-codigo-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* nome do cliente numa caixinha, ao lado do código */
+.nome-escolhido {
+  flex: 1;
+  min-width: 220px;
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.06);
+  font-weight: 600;
+}
+
+.nome-escolhido.sem-nome {
+  color: var(--suave);
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.config-separador {
+  height: 1px;
+  background: var(--borda);
+}
+
+.config-subtitulo {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.estado-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+  color: var(--suave);
+}
+
+.estado-vazio p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* ---------- última cobrança na lista ---------- */
+.ultima-cobranca {
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+.ultima-cobranca.recente {
+  color: var(--primaria-texto);
+  font-weight: 600;
+}
+
+/* ---------- aba Histórico ---------- */
+.historico-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metricas-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.metrica {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+}
+
+.metrica span,
+.metrica small {
+  color: var(--suave);
+  font-size: 0.8rem;
+}
+
+.metrica strong {
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+}
+
+.faixas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faixa {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.faixa-barra {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.15);
+  overflow: hidden;
+}
+
+.faixa-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primaria-2);
+}
+
+.faixa-valor {
+  color: var(--suave);
+}
+
+.historico-tabela {
+  width: 100%;
+  margin: 0;
+}
+
+.chip-status {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.chip-status.ok {
+  background: var(--ok-fundo);
+  color: var(--ok);
+}
+
+.chip-status.erro {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.chip-status.teste {
+  background: rgba(234, 179, 8, 0.15);
+  color: #c79a06;
 }

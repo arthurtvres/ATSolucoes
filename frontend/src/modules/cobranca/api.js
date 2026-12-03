@@ -15,6 +15,50 @@ export const buscarTitulos = () => pedir(`/titulos/em-atraso?limite=${LIMITE_TIT
 
 export const lerDiasParaCobrar = () => pedir("/configuracoes/dias-para-cobrar");
 
+// Pesquisa clientes por código ou nome (lista de sugestões).
+export const pesquisarClientes = (termo) =>
+  pedir(`/clientes/pesquisa?termo=${encodeURIComponent(termo)}&limite=50`);
+
+// ---------- clientes que não recebem cobrança ----------
+export const listarBloqueados = () => pedir("/configuracoes/clientes-bloqueados");
+
+export const bloquearCliente = (codigo, motivo) =>
+  pedir("/configuracoes/clientes-bloqueados", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ codigo, motivo }),
+  });
+
+export const desbloquearCliente = (clienteId) =>
+  pedir(`/configuracoes/clientes-bloqueados/${clienteId}`, { method: "DELETE" });
+
+// ---------- intervalo entre cobranças do mesmo cliente ----------
+export const lerDiasEntreCobrancas = () => pedir("/configuracoes/dias-entre-cobrancas");
+
+export const gravarDiasEntreCobrancas = (dias) =>
+  pedir("/configuracoes/dias-entre-cobrancas", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dias }),
+  });
+
+// ---------- histórico e métricas ----------
+// {cliente_id: data da última cobrança}
+export const lerUltimosEnvios = () => pedir("/mensagens/ultimos-envios");
+export const lerMetricas = () => pedir("/mensagens/metricas");
+export const lerEnvios = (limite = 100) => pedir(`/mensagens/envios?limite=${limite}`);
+
+// ---------- mensagens ----------
+// Como o envio está configurado (modo teste ligado? para onde vai?).
+export const lerStatusMensagens = () => pedir("/mensagens/status");
+
+// Envia a cobrança por e-mail para o cliente (no modo teste, vai para o e-mail de teste).
+export const enviarEmailCliente = (clienteId, empresaId) =>
+  pedir(
+    `/mensagens/email/clientes/${clienteId}` + (empresaId ? `?empresa_id=${empresaId}` : ""),
+    { method: "POST" },
+  );
+
 export const gravarDiasParaCobrar = (dias) =>
   pedir("/configuracoes/dias-para-cobrar", {
     method: "PUT",

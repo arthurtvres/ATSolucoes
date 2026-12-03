@@ -6,10 +6,17 @@ import {
   LIMITE_TITULOS,
   buscarEmpresas,
   buscarTitulos,
+  enviarEmailCliente,
   gravarDiasParaCobrar,
   lerDiasParaCobrar,
+  lerStatusMensagens,
+  lerUltimosEnvios,
 } from "./api";
+import ClientesBloqueados from "./components/ClientesBloqueados";
+import HistoricoEnvios from "./components/HistoricoEnvios";
+import IntervaloCobrancas from "./components/IntervaloCobrancas";
 import ConfiguracaoCobranca from "./components/ConfiguracaoCobranca";
+import ConfirmarEnvio from "./components/ConfirmarEnvio";
 import AgruparPor from "./components/AgruparPor";
 import FiltroContato from "./components/FiltroContato";
 import SelectEmpresa from "./components/SelectEmpresa";
@@ -17,17 +24,32 @@ import Resumo from "./components/Resumo";
 import TabelaClientes from "./components/TabelaClientes";
 import TabelaDatas from "./components/TabelaDatas";
 import TabelaTitulos from "./components/TabelaTitulos";
-import { CAMPOS_ORDENACAO, ORDEM_INICIAL, agrupar, ordenar, proximaOrdem } from "./regras";
+import {
+  CAMPOS_ORDENACAO,
+  ORDEM_INICIAL,
+  agrupar,
+  ordenar,
+  proximaOrdem,
+  situacaoCobranca,
+} from "./regras";
 import "./cobranca.css";
 
 const POR_PAGINA = 10;
 const ROTULOS = { cliente: "clientes", data: "datas", nenhum: "títulos" };
 const ABAS = [
   { id: "titulos", rotulo: "Títulos" },
+  { id: "historico", rotulo: "Histórico" },
   { id: "configuracao", rotulo: "Configuração" },
 ];
 
-const buscarTudo = () => Promise.all([lerDiasParaCobrar(), buscarTitulos(), buscarEmpresas()]);
+const buscarTudo = () =>
+  Promise.all([
+    lerDiasParaCobrar(),
+    buscarTitulos(),
+    buscarEmpresas(),
+    lerStatusMensagens(),
+    lerUltimosEnvios(),
+  ]);
 
 export default function CobrancaPage() {
   const [aba, setAba] = useState("titulos");
@@ -47,12 +69,54 @@ export default function CobrancaPage() {
   const [pagina, setPagina] = useState(1);
   const [ordens, setOrdens] = useState(ORDEM_INICIAL); // uma ordem para cada visão
 
-  const aplicar = useCallback(([config, lista, listaEmpresas]) => {
+  const [statusEnvio, setStatusEnvio] = useState(null); // modo teste, destino...
+  const [envio, setEnvio] = useState(null); // janela de confirmação aberta (ou null)
+  const [ultimosEnvios, setUltimosEnvios] = useState({}); // {cliente_id: data da última cobrança}
+
+  // "Cobrado há 3 dias" e até quando o botão de enviar fica travado.
+  const situacaoDe = (clienteId) =>
+    situacaoCobranca(ultimosEnvios[clienteId], statusEnvio?.dias_entre_cobrancas ?? 0);
+
+  const aplicar = useCallback(([config, lista, listaEmpresas, status, ultimos]) => {
+    setUltimosEnvios(ultimos);
     setDias(config.dias);
     setTitulos(lista);
     setEmpresas(listaEmpresas);
+    setStatusEnvio(status);
     setErro(null);
   }, []);
+
+  // ---------- envio da cobrança ----------
+  // Abre a confirmação com os dados do cliente (só os títulos da empresa escolhida).
+  function abrirEnvio(clienteId) {
+    const doCliente = filtrados.filter((t) => t.cliente_id === clienteId);
+    if (doCliente.length === 0) return;
+    setEnvio({
+      fase: "confirmar",
+      clienteId,
+      nome: doCliente[0].cliente,
+      codigo: doCliente[0].codigo_cliente,
+      email: doCliente[0].email,
+      qtd: doCliente.length,
+      total: doCliente.reduce((soma, t) => soma + t.valor, 0),
+    });
+  }
+
+  async function confirmarEnvio() {
+    setEnvio((atual) => ({ ...atual, fase: "enviando" }));
+    try {
+      const resultado = await enviarEmailCliente(envio.clienteId, empresaId);
+      setEnvio((atual) => ({ ...atual, fase: "ok", resultado }));
+      // a lista já passa a mostrar "Cobrado hoje" (se falhar, não estraga o envio que deu certo)
+      lerUltimosEnvios()
+        .then(setUltimosEnvios)
+        .catch(() => {});
+    } catch (e) {
+      setEnvio((atual) => ({ ...atual, fase: "erro", mensagem: e.message }));
+    }
+  }
+
+  const fecharEnvio = useCallback(() => setEnvio(null), []);
 
   // Carrega ao abrir a tela.
   useEffect(() => {
@@ -161,12 +225,27 @@ export default function CobrancaPage() {
           onSalvar={salvarConfiguracao}
         />
       )}
+      {aba === "configuracao" && <ClientesBloqueados onMudou={recarregar} />}
+      {aba === "configuracao" && <IntervaloCobrancas onMudou={recarregar} />}
+      {aba === "historico" && <HistoricoEnvios />}
 
       {aba === "titulos" && (
         <>
           {titulos.length >= LIMITE_TITULOS && (
             <div className="cartao aviso-erro">
               A lista foi cortada em {LIMITE_TITULOS} títulos. Os totais estão incompletos.
+            </div>
+          )}
+
+          {statusEnvio?.modo_teste && (
+            <div className="cartao aviso-teste">
+              <b>Modo teste ligado:</b> os e-mails vão para <b>{statusEnvio.destino_teste}</b>, não
+              para os clientes.
+            </div>
+          )}
+          {statusEnvio && !statusEnvio.chave_configurada && (
+            <div className="cartao aviso-erro">
+              A chave do Brevo não está configurada: o envio de e-mail não vai funcionar.
             </div>
           )}
 
@@ -213,6 +292,8 @@ export default function CobrancaPage() {
                     empresaId={empresaId}
                     ordem={ordem}
                     onOrdenar={ordenarPor}
+                    onEnviar={abrirEnvio}
+                    situacaoDe={situacaoDe}
                   />
                 )}
                 {modo === "data" && (
@@ -224,6 +305,8 @@ export default function CobrancaPage() {
                     empresaId={empresaId}
                     ordem={ordem}
                     onOrdenar={ordenarPor}
+                    onEnviar={abrirEnvio}
+                    situacaoDe={situacaoDe}
                   />
                 )}
                 <Paginacao
@@ -237,6 +320,15 @@ export default function CobrancaPage() {
             )}
           </section>
         </>
+      )}
+
+      {envio && (
+        <ConfirmarEnvio
+          envio={envio}
+          status={statusEnvio}
+          onConfirmar={confirmarEnvio}
+          onFechar={fecharEnvio}
+        />
       )}
     </>
   );

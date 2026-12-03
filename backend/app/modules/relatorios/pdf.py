@@ -6,6 +6,7 @@ Aqui só se desenha; os dados vêm prontos.
 
 from datetime import datetime
 from io import BytesIO
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -16,7 +17,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 from reportlab.platypus import (
     HRFlowable,
-    KeepTogether,
+    Image,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -25,6 +26,12 @@ from reportlab.platypus import (
 )
 
 SISTEMA = "AT"
+EMPRESA = "Auto e Auto Peças Automotivas"
+
+# Logo guardada no projeto (copiada do site da empresa). Se não existir, o PDF sai sem logo.
+LOGO = Path(__file__).with_name("logo.png")
+LOGO_ALTURA = 20 * mm
+LOGO_LARGURA = LOGO_ALTURA * 520 / 383  # mantém a proporção da imagem original
 
 PRETO = colors.black
 CINZA = colors.HexColor("#555555")
@@ -58,10 +65,10 @@ def _estilo(nome, fonte="Helvetica", tamanho=9, cor=PRETO, **extra):
 
 
 ESTILO = {
+    "empresa": _estilo("empresa", "Helvetica-Bold", 12),
     "sobretitulo": _estilo("sobretitulo", tamanho=8, cor=CINZA, alignment=TA_CENTER),
     "titulo": _estilo("titulo", "Helvetica-Bold", 14, alignment=TA_CENTER),
     "subtitulo": _estilo("subtitulo", tamanho=8.5, cor=CINZA, alignment=TA_CENTER),
-    "observacao": _estilo("observacao", "Helvetica-Bold", 9),
     "rotulo": _estilo("rotulo", tamanho=8, cor=CINZA),
     "cliente": _estilo("cliente", "Helvetica-Bold", 11),
     "valor": _estilo("valor", "Helvetica-Bold", 9),
@@ -216,6 +223,29 @@ def tabela_titulos(titulos) -> Table:
 
 
 # ---------- montagem ----------
+def cabecalho_empresa() -> Table:
+    """Topo do relatório, à esquerda: logo e, ao lado, o nome da empresa."""
+    if LOGO.exists():
+        celulas = [[Image(str(LOGO), width=LOGO_LARGURA, height=LOGO_ALTURA), par(EMPRESA, "empresa")]]
+        larguras = [LOGO_LARGURA + 4 * mm, LARGURA_UTIL - LOGO_LARGURA - 4 * mm]
+    else:
+        celulas = [[par(EMPRESA, "empresa")]]
+        larguras = [LARGURA_UTIL]
+
+    tabela = Table(celulas, colWidths=larguras, hAlign="LEFT")
+    tabela.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("TOPPADDING", (0, 0), (-1, -1), 0),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+            ]
+        )
+    )
+    return tabela
+
+
 def montar(cliente, titulos, empresa=None) -> bytes:
     """Recebe o cliente e a lista de títulos e devolve o PDF pronto (em bytes).
 
@@ -227,7 +257,7 @@ def montar(cliente, titulos, empresa=None) -> bytes:
         pagesize=A4,
         leftMargin=MARGEM,
         rightMargin=MARGEM,
-        topMargin=15 * mm,
+        topMargin=10 * mm,
         bottomMargin=20 * mm,
         title=f"Títulos em atraso - {cliente['nome']}",
         author=SISTEMA,
@@ -237,6 +267,8 @@ def montar(cliente, titulos, empresa=None) -> bytes:
     divisor = HRFlowable(width="100%", thickness=0.5, color=CINZA_LINHA, spaceBefore=4, spaceAfter=4)
 
     conteudo = [
+        cabecalho_empresa(),
+        Spacer(1, 2 * mm),
         par("RELATÓRIO DE COBRANÇA", "sobretitulo"),
         par("Títulos em atraso", "titulo"),
         par(juntar(f"Posição em {hoje}", empresa, separador="  ·  "), "subtitulo"),
@@ -255,11 +287,6 @@ def montar(cliente, titulos, empresa=None) -> bytes:
         conteudo.append(par("Valores originais dos títulos, sem juros e multa.", "nota"))
     else:
         conteudo.append(par("Este cliente não tem títulos em atraso.", "valor"))
-
-    # Espaço em branco para quem imprimir escrever à caneta. Fica junto, sem quebrar de página.
-    conteudo.append(
-        KeepTogether([Spacer(1, 8 * mm), par("Observação:", "observacao"), Spacer(1, 28 * mm)])
-    )
 
     documento.build(conteudo, canvasmaker=PaginasNumeradas)
     return saida.getvalue()

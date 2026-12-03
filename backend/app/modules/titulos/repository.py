@@ -55,4 +55,19 @@ def listar_titulos_em_atraso(
             },
         ).fetchall()
 
+
+SQL_SITUACAO = """
+SELECT t.i_cdtitulo AS titulo, t.d_quitacao::date AS quitado_em
+FROM dados.titulo t
+WHERE t.i_cdtitulo = ANY(%(ids)s)
+"""
+
+
+def situacao(ids: list[int]):
+    """Data de quitação (ou None) de cada título da lista, esteja ele em aberto ou pago."""
+    if not ids:
+        return []
+    with conectar() as conexao:
+        return conexao.execute(SQL_SITUACAO, {"ids": ids}).fetchall()
+
     

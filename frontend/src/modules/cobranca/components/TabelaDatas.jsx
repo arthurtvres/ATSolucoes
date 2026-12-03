@@ -55,7 +55,7 @@ export default function TabelaDatas({ grupos, ordem, onOrdenar }) {
                   <td>{plural(g.clientes, "cliente", "clientes")}</td>
                   <td className="num forte">{moeda(g.total)}</td>
                   <td>{plural(g.titulos.length, "título", "títulos")}</td>
-                  <td>{g.media} dias</td>
+                  <td>{plural(g.media, "dia", "dias")}</td>
                 </tr>
                 {aberto && (
                   <tr className="detalhe">

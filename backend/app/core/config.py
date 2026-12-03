@@ -2,11 +2,25 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    # Banco do ERP (somente leitura)
     db_host: str
     db_port: int = 5432
     db_name: str
     db_user: str
     db_password: str
+
+    # E-mail pelo Brevo. A chave fica só no .env (BREVO_API_KEY).
+    brevo_api_key: str = ""
+    email_remetente: str = "cobranca@autoeauto.com.br"
+    email_nome_remetente: str = "Auto e Auto Peças - Cobrança"
+    email_responder_para: str = "autoeautofinanceiro@hotmail.com"
+    # Logo na assinatura do e-mail (PNG/JPG na internet; e-mail não mostra SVG). Vazio = sem logo.
+    email_logo_url: str = "https://www.autoeauto.com.br/wp-content/themes/autoeauto-b2b/assets/img/logo-web.png"
+
+    # MODO TESTE: ligado por padrão. Com ele ligado, NENHUM e-mail vai para o cliente:
+    # tudo vai para o endereço de teste abaixo. Para desligar, ponha EMAIL_MODO_TESTE=false no .env.
+    email_modo_teste: bool = True
+    email_destino_teste: str = "cobranca@autoeauto.com.br"
 
     model_config = SettingsConfigDict(env_file=".env")
 

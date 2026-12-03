@@ -5,7 +5,7 @@ import Contato from "./Contato";
 import MenuLinha from "./MenuLinha";
 
 // Visão sem agrupar: um título por linha.
-export default function TabelaTitulos({ titulos, empresaId, ordem, onOrdenar }) {
+export default function TabelaTitulos({ titulos, empresaId, ordem, onOrdenar, onEnviar, situacaoDe }) {
   return (
     <div className="tabela-rolagem">
       <table className="tabela">
@@ -51,7 +51,11 @@ export default function TabelaTitulos({ titulos, empresaId, ordem, onOrdenar }) 
                 <Contato email={t.email} whatsapp={t.whatsapp} />
               </td>
               <td>
-                <BotaoEnviar semContato={!t.email && !t.whatsapp} />
+                <BotaoEnviar
+                  email={t.email}
+                  liberadoEm={situacaoDe(t.cliente_id).liberadoEm}
+                  onClick={() => onEnviar(t.cliente_id)}
+                />
               </td>
               <td>
                 <MenuLinha
