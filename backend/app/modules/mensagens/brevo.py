@@ -2,6 +2,7 @@
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from app.core.config import settings
@@ -66,3 +67,46 @@ def enviar(para_email: str, para_nome: str, assunto: str, html: str, texto: str)
         ) from None
 
     return dados.get("messageId")
+
+
+# ---------- o e-mail chegou? ----------
+URL_EVENTOS = "https://api.brevo.com/v3/smtp/statistics/events"
+
+# Eventos do Brevo que querem dizer "não chegou", com a explicação para a tela.
+FALHAS = {
+    "hardBounces": "O endereço de e-mail não existe ou recusou a mensagem.",
+    "blocked": "O Brevo bloqueou o envio para este endereço.",
+    "invalid": "O endereço de e-mail é inválido.",
+    "error": "Erro ao entregar o e-mail.",
+}
+
+
+def situacao_entrega(message_id: str):
+    """Pergunta ao Brevo o que aconteceu com um e-mail. Só consulta, não envia nada.
+
+    Devolve (entrega, quando, detalhe), onde entrega é:
+    'aberto' (cliente abriu), 'entregue', 'falhou' (voltou) ou 'pendente' (sem confirmação ainda).
+    """
+    url = URL_EVENTOS + "?" + urllib.parse.urlencode({"messageId": message_id, "limit": 50})
+    pedido = urllib.request.Request(
+        url, headers={"api-key": settings.brevo_api_key, "Accept": "application/json"}
+    )
+    with urllib.request.urlopen(pedido, timeout=TEMPO_LIMITE) as resposta:
+        eventos = json.loads(resposta.read() or b"{}").get("events", [])
+
+    def primeiro(*nomes):
+        datas = [e.get("date") for e in eventos if e.get("event") in nomes]
+        return min(datas) if datas else None
+
+    for nome, explicacao in FALHAS.items():
+        quando = primeiro(nome)
+        if quando:
+            return "falhou", quando, explicacao
+    quando = primeiro("opened", "clicks")
+    if quando:
+        return "aberto", quando, "O cliente abriu o e-mail."
+    quando = primeiro("delivered")
+    if quando:
+        detalhe = "Marcado como spam pelo cliente." if primeiro("spam") else "Entregue na caixa do cliente."
+        return "entregue", quando, detalhe
+    return "pendente", None, None

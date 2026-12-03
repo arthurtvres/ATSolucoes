@@ -166,7 +166,7 @@
 
 .tabela th,
 .tabela td {
-  padding: 12px 14px;
+  padding: 12px 10px;
   text-align: left;
   vertical-align: middle;
 }
@@ -292,27 +292,31 @@
   gap: 8px;
 }
 
-.pilula {
+.contato-icone {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
   border: 1px solid var(--borda);
   border-radius: 8px;
   background: var(--card-2);
-  font-size: 0.85rem;
-  white-space: nowrap;
 }
 
-.pilula.zap {
-  background: var(--ok-fundo);
-  border-color: transparent;
-  color: var(--ok);
+.contato-icone {
+  position: relative;
 }
 
-.pilula.off {
-  opacity: 0.4;
-  text-decoration: line-through;
+/* sem o contato: ícone apagado + X vermelho no canto */
+.contato-icone.off > svg:first-child {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.sem-contato {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
 }
 
 .botao-enviar {
@@ -552,19 +556,6 @@
 }
 
 /* ---------- busca de cliente com lista de sugestões ---------- */
-.busca-cliente {
-  position: relative;
-  flex: 0 0 180px;
-}
-
-.busca-cliente input {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  background: var(--card-2);
-}
-
 .sugestoes {
   position: absolute;
   top: calc(100% + 4px);
@@ -721,36 +712,11 @@
 }
 
 /* campos da Configuração: fundo quase transparente, sem o cinza forte */
-.campo > input,
-.config-card .busca-cliente input {
+.campo > input {
   padding: 9px 12px;
   border: 1px solid var(--borda);
   border-radius: 10px;
   background: rgba(127, 127, 127, 0.06);
-}
-
-.campo-codigo-nome {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-/* nome do cliente numa caixinha, ao lado do código */
-.nome-escolhido {
-  flex: 1;
-  min-width: 220px;
-  padding: 9px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  background: rgba(127, 127, 127, 0.06);
-  font-weight: 600;
-}
-
-.nome-escolhido.sem-nome {
-  color: var(--suave);
-  font-weight: 400;
-  opacity: 0.7;
 }
 
 .config-separador {
@@ -783,75 +749,7 @@
   white-space: nowrap;
 }
 
-.ultima-cobranca.recente {
-  color: var(--primaria-texto);
-  font-weight: 600;
-}
-
 /* ---------- aba Histórico ---------- */
-.historico-topo {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.metricas-grade {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-}
-
-.metrica {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-}
-
-.metrica span,
-.metrica small {
-  color: var(--suave);
-  font-size: 0.8rem;
-}
-
-.metrica strong {
-  font-size: 1.4rem;
-  letter-spacing: -0.02em;
-}
-
-.faixas {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.faixa {
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr) 150px;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.85rem;
-}
-
-.faixa-barra {
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(127, 127, 127, 0.15);
-  overflow: hidden;
-}
-
-.faixa-barra span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--primaria-2);
-}
-
-.faixa-valor {
-  color: var(--suave);
-}
-
 .historico-tabela {
   width: 100%;
   margin: 0;
@@ -879,4 +777,189 @@
 .chip-status.teste {
   background: rgba(234, 179, 8, 0.15);
   color: #c79a06;
+}
+
+/* ---------- aba Métricas ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpi span {
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+.kpi strong {
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.kpi-destaque {
+  color: var(--ok);
+}
+
+.kpi-secundario {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+.kpi-secundario b {
+  color: var(--texto);
+}
+
+.filtros-historico {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+
+.filtros-historico label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--suave);
+}
+
+.filtros-historico input,
+.filtros-historico select {
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.06);
+  color: var(--texto);
+}
+
+.filtro-busca {
+  flex: 1 1 260px;
+}
+
+.chip-status.real {
+  background: var(--primaria-fundo);
+  color: var(--primaria-texto);
+}
+
+@media (max-width: 640px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- seletor de cliente (código, nome e Buscar) ---------- */
+.seletor-cliente {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seletor-campos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.campo-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.campo-mini input {
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.06);
+  font-weight: 400;
+}
+
+.campo-mini-codigo input {
+  width: 140px;
+}
+
+.campo-mini-nome {
+  flex: 1 1 260px;
+}
+
+.seletor-dica {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.8rem;
+}
+
+.seletor-escolhido {
+  margin: 0;
+  color: var(--ok);
+  font-size: 0.9rem;
+}
+
+.lista-resultados {
+  position: static;
+  width: 100%;
+  max-height: 260px;
+}
+
+.mostrando {
+  color: var(--texto);
+}
+
+/* ---------- gráficos das métricas ---------- */
+.graficos-lado-a-lado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 28px;
+}
+
+/* ---------- situação da cobrança: bolinha colorida + nome ---------- */
+.status-entrega {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.status-entrega .bolinha {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.status-entrega.verde .bolinha {
+  background: var(--ok);
+}
+
+.status-entrega.laranja .bolinha {
+  background: #f59e0b;
+}
+
+.status-entrega.cinza .bolinha {
+  background: var(--grafico-aberto);
+}
+
+.status-entrega.vermelho .bolinha {
+  background: var(--erro);
+}
+
+.legenda-entrega {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--suave);
+  font-size: 0.8rem;
 }

@@ -45,8 +45,22 @@ export const gravarDiasEntreCobrancas = (dias) =>
 // ---------- histórico e métricas ----------
 // {cliente_id: data da última cobrança}
 export const lerUltimosEnvios = () => pedir("/mensagens/ultimos-envios");
-export const lerMetricas = () => pedir("/mensagens/metricas");
-export const lerEnvios = (limite = 100) => pedir(`/mensagens/envios?limite=${limite}`);
+
+// Pede ao backend para perguntar ao Brevo se os e-mails pendentes chegaram.
+export const atualizarEntregas = () => pedir("/mensagens/atualizar-entregas", { method: "POST" });
+// Métricas gerais; com clienteId, só daquele cliente.
+export const lerMetricas = (clienteId) =>
+  pedir("/mensagens/metricas" + (clienteId ? `?cliente_id=${clienteId}` : ""));
+
+// Histórico de envios com filtros: { pagina, por_pagina, data_inicio, data_fim,
+// cliente_id, status, modo, busca }. Campos vazios são ignorados.
+export function buscarEnvios(filtros) {
+  const parametros = new URLSearchParams();
+  for (const [chave, valor] of Object.entries(filtros)) {
+    if (valor !== null && valor !== undefined && valor !== "") parametros.set(chave, valor);
+  }
+  return pedir(`/mensagens/envios?${parametros}`);
+}
 
 // ---------- mensagens ----------
 // Como o envio está configurado (modo teste ligado? para onde vai?).

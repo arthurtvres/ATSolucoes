@@ -17,6 +17,10 @@
   --erro: #ff7b72;
   --erro-fundo: rgba(255, 123, 114, 0.12);
   --sombra: 0 8px 30px rgba(0, 0, 0, 0.35);
+  /* gráficos (cores conferidas: contraste e daltonismo) */
+  --grafico-pago: #3ddc84;
+  --grafico-aberto: #6f7f9e;
+  --grafico-barra: #3b8bff;
   color-scheme: dark;
 }
 
@@ -37,5 +41,8 @@
   --erro: #c4372e;
   --erro-fundo: rgba(196, 55, 46, 0.1);
   --sombra: 0 8px 24px rgba(30, 70, 140, 0.1);
+  --grafico-pago: #178a4c;
+  --grafico-aberto: #8792a8;
+  --grafico-barra: #1f6feb;
   color-scheme: light;
 }

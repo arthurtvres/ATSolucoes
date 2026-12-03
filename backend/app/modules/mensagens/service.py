@@ -41,8 +41,29 @@ def status():
 
 
 def ultimos_envios() -> dict:
-    """{cliente_id: data da última cobrança}. Teste e envio real são contados separados."""
+    """{cliente_id: {data_hora, entrega, detalhe}} da última cobrança.
+    Teste e envio real são contados separados."""
     return repository.ultimos_envios(settings.email_modo_teste)
+
+
+def atualizar_entregas(dias: int = 30) -> dict:
+    """Pergunta ao Brevo se os e-mails pendentes (dos últimos X dias) chegaram.
+
+    Só consulta os que ainda não têm resposta, então é leve. Se o Brevo não responder
+    para algum e-mail, ele continua pendente e é consultado de novo na próxima vez.
+    """
+    desde = (datetime.now() - timedelta(days=dias)).isoformat(timespec="seconds")
+    pendentes = repository.aguardando_confirmacao(desde)
+    atualizados = 0
+    for envio in pendentes:
+        try:
+            entrega, quando, detalhe = brevo.situacao_entrega(envio["id_externo"])
+        except Exception:  # sem internet, Brevo fora do ar...: tenta de novo da próxima vez
+            continue
+        if entrega != "pendente":
+            repository.gravar_entrega(envio["id"], entrega, quando, detalhe)
+            atualizados += 1
+    return {"consultados": len(pendentes), "atualizados": atualizados}
 
 
 def _conferir_intervalo(cliente_id: int, modo_teste: bool):
@@ -51,7 +72,7 @@ def _conferir_intervalo(cliente_id: int, modo_teste: bool):
     ultimo = repository.ultimos_envios(modo_teste).get(cliente_id)
     if not intervalo or not ultimo:
         return
-    cobrado_em = datetime.fromisoformat(ultimo)
+    cobrado_em = datetime.fromisoformat(ultimo["data_hora"])
     liberado_em = cobrado_em.date() + timedelta(days=intervalo)
     if date.today() < liberado_em:
         raise EnvioRecusado(
@@ -124,7 +145,10 @@ def enviar_email_cobranca(cliente_id: int, empresa_id: int | None = None):
         repository.registrar({**registro, "status": "erro", "erro": f"{erro} | {erro.detalhe}"})
         raise
 
-    repository.registrar({**registro, "status": "enviado", "id_externo": id_externo}, e["titulos"])
+    repository.registrar(
+        {**registro, "status": "enviado", "id_externo": id_externo, "entrega": "pendente"},
+        e["titulos"],
+    )
     return {
         "status": "enviado",
         "modo_teste": e["modo_teste"],
@@ -135,18 +159,21 @@ def enviar_email_cobranca(cliente_id: int, empresa_id: int | None = None):
     }
 
 
-def listar_envios(limite: int = 50):
-    return repository.listar(limite)
+def buscar_envios(pagina: int = 1, por_pagina: int = 20, **filtros):
+    """Histórico de envios com filtros (período, cliente, situação, real/teste, busca)."""
+    itens, total = repository.buscar_envios(pagina, por_pagina, **filtros)
+    return {"itens": itens, "total": total, "pagina": pagina, "por_pagina": por_pagina}
 
 
 # ---------- métricas: a cobrança está funcionando? ----------
-def metricas():
+def metricas(cliente_id: int | None = None):
     """Dos títulos cobrados DE VERDADE (fora do modo teste), quantos foram pagos depois.
 
     Um título conta como "pago depois da cobrança" quando a data de quitação no ERP
     é igual ou posterior ao primeiro e-mail que levou esse título.
+    Com cliente_id, as métricas são só daquele cliente.
     """
-    linhas = repository.titulos_cobrados_de_verdade()
+    linhas = repository.titulos_cobrados_de_verdade(cliente_id)
 
     # junta os envios de cada título: {título: {"valor": ..., "cliente_id": ..., "envios": [datas]}}
     por_titulo = {}
@@ -189,7 +216,7 @@ def metricas():
         return {"emails": rotulo, "titulos": n, "percentual": round(100 * n / qtd_pagos, 1) if qtd_pagos else 0}
 
     return {
-        "emails_enviados": repository.contar_envios_reais(),
+        "emails_enviados": repository.contar_envios_reais(cliente_id),
         "titulos_cobrados": cobrados,
         "valor_cobrado": round(sum(i["valor"] for i in por_titulo.values()), 2),
         "titulos_pagos": qtd_pagos,

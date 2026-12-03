@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Icone from "../../../shared/components/Icone";
 import { bloquearCliente, desbloquearCliente, listarBloqueados } from "../api";
-import BuscaCliente from "./BuscaCliente";
+import SeletorCliente from "./SeletorCliente";
 
 const dataBr = (iso) => iso.slice(0, 10).split("-").reverse().join("/");
 
@@ -72,21 +72,13 @@ export default function ClientesBloqueados({ onMudou }) {
       </header>
 
       <form className="config-corpo" onSubmit={bloquear}>
-        <div className="campo">
-          <label htmlFor="codigo-isento">Código do cliente</label>
-          {/* o nome aparece sozinho ao lado do código */}
-          <div className="campo-codigo-nome">
-            <BuscaCliente
-              key={chaveBusca}
-              id="codigo-isento"
-              onEscolher={setEscolhido}
-              jaUsados={idsBloqueados}
-            />
-            <span className={escolhido ? "nome-escolhido" : "nome-escolhido sem-nome"}>
-              {escolhido ? escolhido.nome : "Nome do cliente"}
-            </span>
-          </div>
-        </div>
+        {/* passo 1: achar o cliente (pelo código ou pelo nome) */}
+        <SeletorCliente
+          key={chaveBusca}
+          onEscolher={setEscolhido}
+          jaUsados={idsBloqueados}
+          rotuloUsado="já isento"
+        />
 
         <div className="campo">
           <label htmlFor="motivo-isencao">Motivo da isenção (opcional)</label>

@@ -11,10 +11,12 @@ import {
   lerDiasParaCobrar,
   lerStatusMensagens,
   lerUltimosEnvios,
+  atualizarEntregas,
 } from "./api";
+import { LegendaEntrega } from "./components/StatusEntrega";
 import ClientesBloqueados from "./components/ClientesBloqueados";
-import HistoricoEnvios from "./components/HistoricoEnvios";
 import IntervaloCobrancas from "./components/IntervaloCobrancas";
+import MetricasCobranca from "./components/metricas/MetricasCobranca";
 import ConfiguracaoCobranca from "./components/ConfiguracaoCobranca";
 import ConfirmarEnvio from "./components/ConfirmarEnvio";
 import AgruparPor from "./components/AgruparPor";
@@ -36,10 +38,11 @@ import "./cobranca.css";
 
 const POR_PAGINA = 10;
 const ROTULOS = { cliente: "clientes", data: "datas", nenhum: "títulos" };
+// Cada aba tem o seu título no topo: "Cobrança – <titulo>".
 const ABAS = [
-  { id: "titulos", rotulo: "Títulos" },
-  { id: "historico", rotulo: "Histórico" },
-  { id: "configuracao", rotulo: "Configuração" },
+  { id: "titulos", rotulo: "Títulos", titulo: "títulos em atraso", descricao: "Clientes com título vencido e não pago." },
+  { id: "metricas", rotulo: "Métricas", titulo: "métricas", descricao: "Quanto a cobrança recuperou e como cada cliente respondeu." },
+  { id: "configuracao", rotulo: "Configuração", titulo: "configurações", descricao: "Regras de quando e para quem cobrar." },
 ];
 
 const buscarTudo = () =>
@@ -74,8 +77,27 @@ export default function CobrancaPage() {
   const [ultimosEnvios, setUltimosEnvios] = useState({}); // {cliente_id: data da última cobrança}
 
   // "Cobrado há 3 dias" e até quando o botão de enviar fica travado.
-  const situacaoDe = (clienteId) =>
-    situacaoCobranca(ultimosEnvios[clienteId], statusEnvio?.dias_entre_cobrancas ?? 0);
+  // e se o e-mail chegou (entrega), para a bolinha colorida.
+  const situacaoDe = (clienteId) => {
+    const ultimo = ultimosEnvios[clienteId];
+    return {
+      ...situacaoCobranca(ultimo?.data_hora, statusEnvio?.dias_entre_cobrancas ?? 0),
+      entrega: ultimo?.entrega ?? null,
+      detalheEntrega: ultimo?.detalhe ?? null,
+    };
+  };
+
+  // Ao abrir: pergunta ao Brevo se os e-mails pendentes chegaram e atualiza as bolinhas.
+  useEffect(() => {
+    let ativo = true;
+    atualizarEntregas()
+      .then(() => lerUltimosEnvios())
+      .then((ultimos) => ativo && setUltimosEnvios(ultimos))
+      .catch(() => {}); // se falhar, as bolinhas ficam como estavam
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   const aplicar = useCallback(([config, lista, listaEmpresas, status, ultimos]) => {
     setUltimosEnvios(ultimos);
@@ -196,13 +218,15 @@ export default function CobrancaPage() {
     setPagina(1);
   };
 
+  const abaAtual = ABAS.find((a) => a.id === aba);
+
   return (
     <>
       <header className="titulo-pagina">
         <h1>
-          Cobrança <span className="traco">–</span> títulos em atraso
+          Cobrança <span className="traco">–</span> {abaAtual.titulo}
         </h1>
-        <p>Clientes com título vencido e não pago.</p>
+        <p>{abaAtual.descricao}</p>
       </header>
 
       <Abas abas={ABAS} atual={aba} onMudar={mudarAba} />
@@ -227,7 +251,7 @@ export default function CobrancaPage() {
       )}
       {aba === "configuracao" && <ClientesBloqueados onMudou={recarregar} />}
       {aba === "configuracao" && <IntervaloCobrancas onMudou={recarregar} />}
-      {aba === "historico" && <HistoricoEnvios />}
+      {aba === "metricas" && <MetricasCobranca />}
 
       {aba === "titulos" && (
         <>
@@ -278,6 +302,7 @@ export default function CobrancaPage() {
                 <Icone nome="lista" tamanho={20} />
                 Títulos em atraso
               </h2>
+              <LegendaEntrega />
             </div>
 
             {carregando ? (

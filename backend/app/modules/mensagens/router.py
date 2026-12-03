@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from app.modules.mensagens import service
 
@@ -37,16 +37,43 @@ def enviar_email(cliente_id: int, empresa_id: int | None = None):
 
 
 @router.get("/envios")
-def listar_envios(limite: int = 50):
-    return service.listar_envios(limite)
+def buscar_envios(
+    pagina: int = Query(1, ge=1),
+    por_pagina: int = Query(20, ge=1, le=100),
+    data_inicio: str | None = None,
+    data_fim: str | None = None,
+    cliente_id: int | None = None,
+    status: str | None = None,
+    modo: str | None = None,
+    busca: str | None = None,
+):
+    """Histórico de envios. Filtros: período (aaaa-mm-dd), cliente, situação
+    (enviado/erro), modo (real/teste) e busca por cliente ou código do título."""
+    return service.buscar_envios(
+        pagina,
+        por_pagina,
+        data_inicio=data_inicio,
+        data_fim=data_fim,
+        cliente_id=cliente_id,
+        status=status,
+        modo=modo,
+        busca=busca,
+    )
 
 
 @router.get("/ultimos-envios")
 def ultimos_envios():
-    """{cliente_id: data da última cobrança} — a tela mostra "Cobrado há X dias"."""
+    """{cliente_id: {data_hora, entrega, detalhe}} — a tela mostra a bolinha e "Cobrado há X dias"."""
     return service.ultimos_envios()
 
 
+@router.post("/atualizar-entregas")
+def atualizar_entregas():
+    """Pergunta ao Brevo se os e-mails pendentes chegaram (só consulta, não envia nada)."""
+    return service.atualizar_entregas()
+
+
 @router.get("/metricas")
-def metricas():
-    return service.metricas()
+def metricas(cliente_id: int | None = None):
+    """Métricas gerais; com cliente_id, só daquele cliente."""
+    return service.metricas(cliente_id)

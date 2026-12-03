@@ -3,6 +3,7 @@ import Icone from "../../../shared/components/Icone";
 import { moeda, plural } from "../../../shared/lib/formatar";
 import BotaoEnviar from "./BotaoEnviar";
 import ColunaOrdenavel from "./ColunaOrdenavel";
+import { BolinhaEntrega } from "./StatusEntrega";
 import Contato from "./Contato";
 import DetalheTitulos from "./DetalheTitulos";
 import MenuLinha from "./MenuLinha";
@@ -36,13 +37,13 @@ export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar, on
             <ColunaOrdenavel campo="total" ordem={ordem} onOrdenar={onOrdenar} className="num">
               Total em atraso
             </ColunaOrdenavel>
+            <th>Última cobrança</th>
             <ColunaOrdenavel campo="qtd" ordem={ordem} onOrdenar={onOrdenar}>
               Qtd. títulos
             </ColunaOrdenavel>
             <ColunaOrdenavel campo="media" ordem={ordem} onOrdenar={onOrdenar}>
               Média de atraso
             </ColunaOrdenavel>
-            <th>Última cobrança</th>
             <th>Contato</th>
             <th></th>
             <th></th>
@@ -63,11 +64,13 @@ export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar, on
                   <td className="cod">{g.codigo}</td>
                   <td className="nome">{g.nome}</td>
                   <td className="num forte">{moeda(g.total)}</td>
+                  <td className="ultima-cobranca">
+                    <BolinhaEntrega entrega={cobranca.entrega} detalhe={cobranca.detalheEntrega}>
+                      {cobranca.texto}
+                    </BolinhaEntrega>
+                  </td>
                   <td>{plural(g.titulos.length, "título", "títulos")}</td>
                   <td>{plural(g.media, "dia", "dias")}</td>
-                  <td className={cobranca.liberadoEm ? "ultima-cobranca recente" : "ultima-cobranca"}>
-                    {cobranca.texto}
-                  </td>
                   <td>
                     <Contato email={g.email} whatsapp={g.whatsapp} />
                   </td>
