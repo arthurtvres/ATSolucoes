@@ -53,7 +53,8 @@ export default function TabelaTitulos({ titulos, empresaId, ordem, onOrdenar, on
               <td>
                 <BotaoEnviar
                   email={t.email}
-                  liberadoEm={situacaoDe(t.cliente_id).liberadoEm}
+                  whatsapp={t.whatsapp}
+                  liberado={situacaoDe(t.cliente_id).liberado}
                   onClick={() => onEnviar(t.cliente_id)}
                 />
               </td>

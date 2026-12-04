@@ -43,7 +43,7 @@ export const gravarDiasEntreCobrancas = (dias) =>
   });
 
 // ---------- histórico e métricas ----------
-// {cliente_id: data da última cobrança}
+// {email: {cliente_id: última cobrança}, whatsapp: {...}}
 export const lerUltimosEnvios = () => pedir("/mensagens/ultimos-envios");
 
 // Pede ao backend para perguntar ao Brevo se os e-mails pendentes chegaram.
@@ -72,6 +72,17 @@ export const enviarEmailCliente = (clienteId, empresaId) =>
     `/mensagens/email/clientes/${clienteId}` + (empresaId ? `?empresa_id=${empresaId}` : ""),
     { method: "POST" },
   );
+
+// Envia a cobrança pelo WhatsApp (no modo teste, vai para o número de teste).
+export const enviarWhatsappCliente = (clienteId, empresaId) =>
+  pedir(
+    `/mensagens/whatsapp/clientes/${clienteId}` + (empresaId ? `?empresa_id=${empresaId}` : ""),
+    { method: "POST" },
+  );
+
+// Texto do WhatsApp como o cliente vai ver (sem enviar).
+export const previaWhatsapp = (clienteId, empresaId) =>
+  pedir(`/mensagens/whatsapp/clientes/${clienteId}/previa` + (empresaId ? `?empresa_id=${empresaId}` : ""));
 
 export const gravarDiasParaCobrar = (dias) =>
   pedir("/configuracoes/dias-para-cobrar", {

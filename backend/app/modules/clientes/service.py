@@ -1,7 +1,7 @@
 """Porta pública do módulo clientes. Outros módulos usam só o que está aqui."""
 
 from app.modules.clientes import repository
-from app.modules.clientes.telefone import melhor_whatsapp
+from app.modules.clientes.telefone import melhor_whatsapp, normalizar_celular  # noqa: F401 (porta pública)
 
 __all__ = ["buscar_cliente", "buscar_por_codigo", "pesquisar", "melhor_whatsapp"]
 

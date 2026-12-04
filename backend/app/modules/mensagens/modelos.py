@@ -89,3 +89,24 @@ Para tirar dúvidas ou negociar, é só responder este e-mail.</p>
 </div>"""
 
     return assunto, html, texto
+
+
+# ---------- WhatsApp ----------
+# O texto fica aprovado na Meta (modelo "cobranca_titulos_em_aberto"); aqui é só a cópia
+# para mostrar na tela como vai chegar. Se mudar lá, mude aqui também.
+TEXTO_WHATSAPP = (
+    "Olá, {1}! Aqui é da Auto e Auto Peças.\n\n"
+    "Identificamos {2} título(s) em aberto, no valor total de {3}.\n\n"
+    "Se já realizou o pagamento, por favor desconsidere esta mensagem. "
+    "Para negociar ou tirar dúvidas, é só responder aqui."
+)
+
+
+def whatsapp_cobranca(cliente, titulos):
+    """Devolve (parâmetros do modelo, texto como o cliente vai ver)."""
+    nome = (cliente.get("nome_fantasia") or cliente["nome"]).strip()
+    parametros = [nome, str(len(titulos)), moeda(sum(t["valor"] for t in titulos))]
+    texto = TEXTO_WHATSAPP
+    for i, valor in enumerate(parametros, start=1):
+        texto = texto.replace("{" + str(i) + "}", valor)
+    return parametros, texto

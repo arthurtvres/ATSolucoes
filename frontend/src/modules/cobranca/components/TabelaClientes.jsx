@@ -9,7 +9,7 @@ import DetalheTitulos from "./DetalheTitulos";
 import MenuLinha from "./MenuLinha";
 
 // Visão principal: uma linha por cliente. Clicar na linha mostra os títulos dele.
-// situacaoDe(clienteId) → { texto: "Cobrado há 3 dias", liberadoEm: "10/12/2026" | null }
+// situacaoDe(clienteId) → { texto: "Cobrado há 3 dias", canal, entrega, liberado: {email, whatsapp} }
 export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar, onEnviar, situacaoDe }) {
   const [abertos, setAbertos] = useState(() => new Set());
 
@@ -66,6 +66,9 @@ export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar, on
                   <td className="num forte">{moeda(g.total)}</td>
                   <td className="ultima-cobranca">
                     <BolinhaEntrega entrega={cobranca.entrega} detalhe={cobranca.detalheEntrega}>
+                      {cobranca.canal && (
+                        <Icone nome={cobranca.canal === "whatsapp" ? "whatsapp" : "mail"} tamanho={13} />
+                      )}
                       {cobranca.texto}
                     </BolinhaEntrega>
                   </td>
@@ -77,7 +80,8 @@ export default function TabelaClientes({ grupos, empresaId, ordem, onOrdenar, on
                   <td>
                     <BotaoEnviar
                       email={g.email}
-                      liberadoEm={cobranca.liberadoEm}
+                      whatsapp={g.whatsapp}
+                      liberado={cobranca.liberado}
                       onClick={() => onEnviar(g.chave)}
                     />
                   </td>

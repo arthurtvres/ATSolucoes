@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Icone from "../../../../shared/components/Icone";
 import Paginacao from "../../../../shared/components/Paginacao";
 import { moeda } from "../../../../shared/lib/formatar";
 import { buscarEnvios } from "../../api";
@@ -12,6 +13,12 @@ const dataHora = (iso) => {
   const [dia, hora] = iso.split("T");
   return `${dia.split("-").reverse().join("/")} ${hora.slice(0, 5)}`;
 };
+
+// "5599981234567" -> "(99) 98123-4567"; e-mail fica como está.
+const destino = (e) =>
+  e.canal === "whatsapp" && /^\d{13}$/.test(e.destino ?? "")
+    ? `(${e.destino.slice(2, 4)}) ${e.destino.slice(4, 9)}-${e.destino.slice(9)}`
+    : e.destino;
 
 // Card "Histórico de envios": tabela com filtros, busca e paginação.
 export default function HistoricoEnvios({ clienteId }) {
@@ -139,7 +146,12 @@ export default function HistoricoEnvios({ clienteId }) {
                     <td>
                       <span className="cod">{e.codigo_cliente}</span> · {e.cliente}
                     </td>
-                    <td>{e.destino}</td>
+                    <td>
+                      <span className="destino-canal" title={e.canal === "whatsapp" ? "WhatsApp" : "E-mail"}>
+                        <Icone nome={e.canal === "whatsapp" ? "whatsapp" : "mail"} tamanho={14} />
+                        {destino(e)}
+                      </span>
+                    </td>
                     <td className="num">{e.qtd_titulos}</td>
                     <td className="num">{moeda(e.total ?? 0)}</td>
                     <td>

@@ -65,17 +65,17 @@ def registrar(dados: dict, titulos=()):
     return envio_id
 
 
-def ultimos_envios(modo_teste: bool) -> dict:
+def ultimos_envios(modo_teste: bool, canal: str = "email") -> dict:
     """{cliente_id: {data_hora, entrega, detalhe}} da última cobrança enviada a cada cliente,
-    só do modo pedido (teste ou real)."""
+    só do canal (email/whatsapp) e do modo pedido (teste ou real)."""
     with conectar_sistema() as conexao:
         linhas = conexao.execute(
             """SELECT DISTINCT ON (cliente_id) cliente_id, data_hora,
                       COALESCE(entrega, 'pendente') AS entrega, entrega_detalhe AS detalhe
                FROM envio
-               WHERE status = 'enviado' AND modo_teste = %s
+               WHERE status = 'enviado' AND modo_teste = %s AND canal = %s
                ORDER BY cliente_id, id DESC""",
-            (modo_teste,),
+            (modo_teste, canal),
         ).fetchall()
     return {
         linha["cliente_id"]: {
@@ -88,11 +88,12 @@ def ultimos_envios(modo_teste: bool) -> dict:
 
 
 def aguardando_confirmacao(desde: datetime, limite: int = 50):
-    """Envios que saíram mas o Brevo ainda não confirmou a entrega (só os recentes)."""
+    """E-mails que saíram mas o Brevo ainda não confirmou a entrega (só os recentes).
+    (O WhatsApp não precisa: a Meta avisa sozinha pelo webhook.)"""
     with conectar_sistema() as conexao:
         return conexao.execute(
             """SELECT id, id_externo FROM envio
-               WHERE status = 'enviado' AND id_externo IS NOT NULL
+               WHERE status = 'enviado' AND id_externo IS NOT NULL AND canal = 'email'
                  AND COALESCE(entrega, 'pendente') = 'pendente'
                  AND data_hora >= %s
                ORDER BY id DESC LIMIT %s""",
@@ -105,6 +106,21 @@ def gravar_entrega(envio_id: int, entrega: str, quando: str | None, detalhe: str
         conexao.execute(
             "UPDATE envio SET entrega = %s, entrega_em = %s, entrega_detalhe = %s WHERE id = %s",
             (entrega, quando, detalhe, envio_id),
+        )
+
+
+def gravar_entrega_por_id_externo(id_externo: str, entrega: str, quando, detalhe: str | None):
+    """Atualiza a bolinha pelo código do envio (usado pelo aviso do WhatsApp).
+    Só avança: pendente -> entregue -> aberto. 'falhou' sempre vale."""
+    with conectar_sistema() as conexao:
+        conexao.execute(
+            """UPDATE envio SET entrega = %(entrega)s, entrega_em = %(quando)s, entrega_detalhe = %(detalhe)s
+               WHERE id_externo = %(id)s
+                 AND (%(entrega)s = 'falhou'
+                      OR (CASE COALESCE(entrega, 'pendente')
+                            WHEN 'pendente' THEN 0 WHEN 'entregue' THEN 1 WHEN 'aberto' THEN 2 ELSE 3 END)
+                         < (CASE %(entrega)s WHEN 'entregue' THEN 1 WHEN 'aberto' THEN 2 ELSE 0 END))""",
+            {"entrega": entrega, "quando": quando, "detalhe": detalhe, "id": id_externo},
         )
 
 

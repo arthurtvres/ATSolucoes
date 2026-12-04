@@ -29,6 +29,21 @@ class Settings(BaseSettings):
     email_modo_teste: bool = True
     email_destino_teste: str = "cobranca@autoeauto.com.br"
 
+    # WhatsApp (API oficial da Meta). Token só no .env.
+    whatsapp_token: str = ""
+    whatsapp_numero_id: str = ""      # "Phone Number ID" na Meta
+    whatsapp_conta_id: str = ""       # "WhatsApp Business Account ID"
+    whatsapp_versao_api: str = "v25.0"
+    whatsapp_modelo_cobranca: str = "cobranca_titulos_em_aberto"  # modelo aprovado na Meta
+    whatsapp_modelo_idioma: str = "pt_BR"
+    # MODO TESTE (ligado por padrão): nenhuma mensagem vai para o cliente,
+    # tudo vai para o número abaixo (com DDI: 5599...). Para desligar: WHATSAPP_MODO_TESTE=false
+    # Webhook (a Meta avisando o sistema). A chave secreta do app confere que o aviso é mesmo da Meta.
+    whatsapp_app_secret: str = ""     # Meta > app > Configurações do app > Básico > Chave secreta
+    whatsapp_verify_token: str = ""   # senha combinada que a gente digita na Meta ao cadastrar o webhook
+    whatsapp_modo_teste: bool = True
+    whatsapp_destino_teste: str = ""
+
     # Login. A chave assina o "crachá" (token) de quem entrou; fica só no .env.
     sessao_chave: str
     sessao_horas: int = 8                # depois disso, precisa entrar de novo

@@ -8,6 +8,7 @@ import {
   buscarEmpresas,
   buscarTitulos,
   enviarEmailCliente,
+  enviarWhatsappCliente,
   gravarDiasParaCobrar,
   lerDiasParaCobrar,
   lerStatusMensagens,
@@ -69,16 +70,26 @@ export default function CobrancaPage({ secao: aba = "titulos", onMudarSecao }) {
 
   const [statusEnvio, setStatusEnvio] = useState(null); // modo teste, destino...
   const [envio, setEnvio] = useState(null); // janela de confirmação aberta (ou null)
-  const [ultimosEnvios, setUltimosEnvios] = useState({}); // {cliente_id: data da última cobrança}
+  const [ultimosEnvios, setUltimosEnvios] = useState({}); // {email: {cliente_id: ...}, whatsapp: {...}}
 
-  // "Cobrado há 3 dias" e até quando o botão de enviar fica travado.
-  // e se o e-mail chegou (entrega), para a bolinha colorida.
+  // "Cobrado há 3 dias" (pela cobrança mais recente, de qualquer canal), se chegou (bolinha)
+  // e até quando cada canal fica travado.
   const situacaoDe = (clienteId) => {
-    const ultimo = ultimosEnvios[clienteId];
+    const intervalo = statusEnvio?.dias_entre_cobrancas ?? 0;
+    const porEmail = ultimosEnvios.email?.[clienteId];
+    const porZap = ultimosEnvios.whatsapp?.[clienteId];
+    const ultimo = [porEmail && { ...porEmail, canal: "email" }, porZap && { ...porZap, canal: "whatsapp" }]
+      .filter(Boolean)
+      .sort((a, b) => (a.data_hora < b.data_hora ? 1 : -1))[0];
     return {
-      ...situacaoCobranca(ultimo?.data_hora, statusEnvio?.dias_entre_cobrancas ?? 0),
+      texto: situacaoCobranca(ultimo?.data_hora, intervalo).texto,
+      canal: ultimo?.canal ?? null,
       entrega: ultimo?.entrega ?? null,
       detalheEntrega: ultimo?.detalhe ?? null,
+      liberado: {
+        email: situacaoCobranca(porEmail?.data_hora, intervalo).liberadoEm,
+        whatsapp: situacaoCobranca(porZap?.data_hora, intervalo).liberadoEm,
+      },
     };
   };
 
@@ -108,12 +119,18 @@ export default function CobrancaPage({ secao: aba = "titulos", onMudarSecao }) {
   function abrirEnvio(clienteId) {
     const doCliente = filtrados.filter((t) => t.cliente_id === clienteId);
     if (doCliente.length === 0) return;
+    const { liberado } = situacaoDe(clienteId);
+    const { email, whatsapp } = doCliente[0];
     setEnvio({
       fase: "confirmar",
       clienteId,
       nome: doCliente[0].cliente,
       codigo: doCliente[0].codigo_cliente,
-      email: doCliente[0].email,
+      email,
+      whatsapp,
+      liberado,
+      // já vem escolhido o primeiro canal que dá para usar
+      canal: email && !liberado.email ? "email" : "whatsapp",
       qtd: doCliente.length,
       total: doCliente.reduce((soma, t) => soma + t.valor, 0),
     });
@@ -122,7 +139,8 @@ export default function CobrancaPage({ secao: aba = "titulos", onMudarSecao }) {
   async function confirmarEnvio() {
     setEnvio((atual) => ({ ...atual, fase: "enviando" }));
     try {
-      const resultado = await enviarEmailCliente(envio.clienteId, empresaId);
+      const enviar = envio.canal === "whatsapp" ? enviarWhatsappCliente : enviarEmailCliente;
+      const resultado = await enviar(envio.clienteId, empresaId);
       setEnvio((atual) => ({ ...atual, fase: "ok", resultado }));
       // a lista já passa a mostrar "Cobrado hoje" (se falhar, não estraga o envio que deu certo)
       lerUltimosEnvios()
@@ -134,6 +152,7 @@ export default function CobrancaPage({ secao: aba = "titulos", onMudarSecao }) {
   }
 
   const fecharEnvio = useCallback(() => setEnvio(null), []);
+  const escolherCanal = (canal) => setEnvio((atual) => ({ ...atual, canal }));
 
   // Carrega ao abrir a tela.
   useEffect(() => {
@@ -256,10 +275,21 @@ export default function CobrancaPage({ secao: aba = "titulos", onMudarSecao }) {
             </div>
           )}
 
-          {statusEnvio?.modo_teste && (
+          {(statusEnvio?.modo_teste || statusEnvio?.whatsapp?.modo_teste) && (
             <div className="cartao aviso-teste">
-              <b>Modo teste ligado:</b> os e-mails vão para <b>{statusEnvio.destino_teste}</b>, não
-              para os clientes.
+              <b>Modo teste ligado:</b>{" "}
+              {statusEnvio.modo_teste && (
+                <>
+                  os e-mails vão para <b>{statusEnvio.destino_teste}</b>
+                  {statusEnvio.whatsapp?.modo_teste ? " e " : ""}
+                </>
+              )}
+              {statusEnvio.whatsapp?.modo_teste && (
+                <>
+                  os WhatsApps vão para <b>{statusEnvio.whatsapp.destino_teste || "(número de teste não configurado)"}</b>
+                </>
+              )}
+              , não para os clientes.
             </div>
           )}
           {statusEnvio && !statusEnvio.chave_configurada && (
@@ -346,7 +376,9 @@ export default function CobrancaPage({ secao: aba = "titulos", onMudarSecao }) {
         <ConfirmarEnvio
           envio={envio}
           status={statusEnvio}
+          empresaId={empresaId}
           onConfirmar={confirmarEnvio}
+          onEscolherCanal={escolherCanal}
           onFechar={fecharEnvio}
         />
       )}
