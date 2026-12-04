@@ -50,7 +50,7 @@ def bloquear_cliente(codigo: int, motivo: str = ""):
         codigo=cliente["codigo"],
         nome=cliente["nome"],
         motivo=motivo.strip(),
-        data_hora=datetime.now().isoformat(timespec="seconds"),
+        data_hora=datetime.now().replace(microsecond=0),
     )
     return {"cliente_id": cliente["cliente_id"], "codigo": cliente["codigo"], "nome": cliente["nome"]}
 

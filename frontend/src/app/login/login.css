@@ -1,0 +1,127 @@
+.login-fundo {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 28px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sombra);
+}
+
+.login-logo {
+  width: 120px;
+  align-self: center;
+  margin-bottom: 4px;
+}
+
+.login-card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+.login-sub {
+  margin: -6px 0 6px;
+  text-align: center;
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+
+.login-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.login-campo input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--card-2);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 400;
+}
+
+.login-campo input:focus {
+  outline: 2px solid var(--primaria-2);
+  outline-offset: 1px;
+}
+
+.login-senha {
+  position: relative;
+}
+
+.login-senha input {
+  padding-right: 42px;
+}
+
+.login-olho {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.login-olho:hover {
+  color: var(--texto);
+}
+
+.login-botao {
+  margin-top: 6px;
+  padding: 12px;
+  font-size: 1rem;
+}
+
+.login-botao:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.login-erro,
+.login-aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.login-erro {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.login-aviso {
+  background: var(--primaria-fundo);
+  color: var(--primaria-texto);
+}
+
+.login-ajuda {
+  margin: 4px 0 0;
+  text-align: center;
+  color: var(--suave);
+  font-size: 0.8rem;
+}

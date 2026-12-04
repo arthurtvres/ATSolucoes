@@ -66,10 +66,60 @@
   color: var(--texto);
 }
 
+/* módulo aberto: só a marca azul do lado, sem fundo */
 .menu-item.ativo {
-  background: linear-gradient(90deg, var(--primaria-fundo), transparent);
   border-left-color: var(--primaria-2);
+  border-radius: 0 10px 10px 0;
   color: var(--texto);
+  font-weight: 600;
+}
+
+.menu-item.ativo svg {
+  color: var(--primaria-2);
+}
+
+.menu-item.ativo:hover {
+  background: transparent;
+}
+
+/* ---------- seções do módulo (subitens) ---------- */
+.submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 6px 24px;
+  padding-left: 10px;
+  border-left: 1px solid var(--borda);
+}
+
+.submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--suave);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.submenu-item svg {
+  flex: none;
+}
+
+.submenu-item:hover {
+  background: var(--card-2);
+  color: var(--texto);
+}
+
+.submenu-item.ativo {
+  background: var(--primaria-fundo);
+  color: var(--primaria-texto);
   font-weight: 600;
 }
 
@@ -81,6 +131,21 @@
 .shell.recolhido .menu-item {
   justify-content: center;
   padding: 12px 0;
+}
+
+.shell.recolhido .submenu-item span {
+  display: none;
+}
+
+.shell.recolhido .submenu {
+  margin: 4px 0 6px;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.shell.recolhido .submenu-item {
+  justify-content: center;
+  padding: 9px 0;
 }
 
 /* ---------- área principal ---------- */
@@ -103,8 +168,20 @@
   }
 
   .menu-item span,
+  .submenu-item span,
   .shell .alca-menu {
     display: none;
+  }
+
+  .submenu {
+    margin: 4px 0 6px;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .submenu-item {
+    justify-content: center;
+    padding: 9px 0;
   }
 
   .menu-item {
@@ -127,16 +204,16 @@
   height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--borda);
+  border: 0;
   border-radius: 10px;
-  background: var(--card);
-  color: var(--suave);
+  background: var(--primaria);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(31, 111, 235, 0.35);
   cursor: pointer;
 }
 
 .alca-menu:hover {
-  color: var(--texto);
-  border-color: var(--primaria-2);
+  background: var(--primaria-2);
 }
 
 /* ---------- botão do tema (canto superior direito) ---------- */
@@ -144,11 +221,60 @@
   position: relative;
 }
 
-.botao-tema {
+/* canto superior direito: usuário, sair e tema */
+.topo-acoes {
   position: absolute;
   top: 14px;
   right: 20px;
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.usuario-logado {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.85rem;
+}
+
+.usuario-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto);
+  white-space: nowrap;
+}
+
+.usuario-nome svg {
+  color: var(--suave);
+}
+
+.botao-sair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--suave);
+  font: inherit;
+  cursor: pointer;
+}
+
+.botao-sair:hover {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.botao-tema {
   width: 36px;
   height: 36px;
   display: grid;

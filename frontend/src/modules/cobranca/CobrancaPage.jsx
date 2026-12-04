@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Abas from "../../shared/components/Abas";
+import { SECOES_COBRANCA } from "./secoes";
 import Icone from "../../shared/components/Icone";
 import Paginacao from "../../shared/components/Paginacao";
 import {
@@ -38,12 +39,6 @@ import "./cobranca.css";
 
 const POR_PAGINA = 10;
 const ROTULOS = { cliente: "clientes", data: "datas", nenhum: "títulos" };
-// Cada aba tem o seu título no topo: "Cobrança – <titulo>".
-const ABAS = [
-  { id: "titulos", rotulo: "Títulos", titulo: "títulos em atraso", descricao: "Clientes com título vencido e não pago." },
-  { id: "metricas", rotulo: "Métricas", titulo: "métricas", descricao: "Quanto a cobrança recuperou e como cada cliente respondeu." },
-  { id: "configuracao", rotulo: "Configuração", titulo: "configurações", descricao: "Regras de quando e para quem cobrar." },
-];
 
 const buscarTudo = () =>
   Promise.all([
@@ -54,8 +49,8 @@ const buscarTudo = () =>
     lerUltimosEnvios(),
   ]);
 
-export default function CobrancaPage() {
-  const [aba, setAba] = useState("titulos");
+// A seção (aba) é escolhida de fora: pelo menu lateral ou pelas abas desta tela.
+export default function CobrancaPage({ secao: aba = "titulos", onMudarSecao }) {
 
   const [titulos, setTitulos] = useState([]);
   const [empresas, setEmpresas] = useState([]);
@@ -178,7 +173,7 @@ export default function CobrancaPage() {
   }
 
   function mudarAba(id) {
-    setAba(id);
+    onMudarSecao?.(id);
     setSalvo(false);
   }
 
@@ -218,7 +213,7 @@ export default function CobrancaPage() {
     setPagina(1);
   };
 
-  const abaAtual = ABAS.find((a) => a.id === aba);
+  const abaAtual = SECOES_COBRANCA.find((a) => a.id === aba);
 
   return (
     <>
@@ -229,7 +224,7 @@ export default function CobrancaPage() {
         <p>{abaAtual.descricao}</p>
       </header>
 
-      <Abas abas={ABAS} atual={aba} onMudar={mudarAba} />
+      <Abas abas={SECOES_COBRANCA} atual={aba} onMudar={mudarAba} />
 
       {erro && (
         <div className="cartao aviso-erro">

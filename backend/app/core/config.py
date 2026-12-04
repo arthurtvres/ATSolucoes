@@ -9,6 +9,13 @@ class Settings(BaseSettings):
     db_user: str
     db_password: str
 
+    # Banco do SISTEMA (nosso: usuários, configurações, histórico de envios). Fica no Supabase.
+    sistema_db_host: str = ""
+    sistema_db_port: int = 5432
+    sistema_db_name: str = "postgres"
+    sistema_db_user: str = ""
+    sistema_db_password: str = ""
+
     # E-mail pelo Brevo. A chave fica só no .env (BREVO_API_KEY).
     brevo_api_key: str = ""
     email_remetente: str = "cobranca@autoeauto.com.br"
@@ -21,6 +28,11 @@ class Settings(BaseSettings):
     # tudo vai para o endereço de teste abaixo. Para desligar, ponha EMAIL_MODO_TESTE=false no .env.
     email_modo_teste: bool = True
     email_destino_teste: str = "cobranca@autoeauto.com.br"
+
+    # Login. A chave assina o "crachá" (token) de quem entrou; fica só no .env.
+    sessao_chave: str
+    sessao_horas: int = 8                # depois disso, precisa entrar de novo
+    sessao_cookie_seguro: bool = False   # True no servidor (só manda o cookie por HTTPS)
 
     model_config = SettingsConfigDict(env_file=".env")
 

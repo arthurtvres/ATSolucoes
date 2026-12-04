@@ -1,16 +1,20 @@
 import BotaoTema from "./BotaoTema";
 import Sidebar from "./Sidebar";
+import UsuarioLogado from "./UsuarioLogado";
 import "./layout.css";
 
 // A moldura do ERP: menu à esquerda e o módulo ao lado.
 export default function Layout({
   modulos,
   atual,
-  onSelecionar,
+  secao,
+  onNavegar,
   tema,
   onAlternarTema,
   recolhido,
   onAlternarRecolhido,
+  usuario,
+  onSair,
   children,
 }) {
   return (
@@ -18,11 +22,15 @@ export default function Layout({
       <Sidebar
         modulos={modulos}
         atual={atual}
-        onSelecionar={onSelecionar}
+        secao={secao}
+        onNavegar={onNavegar}
         recolhido={recolhido}
         onAlternarRecolhido={onAlternarRecolhido}
       />
-      <BotaoTema tema={tema} onAlternar={onAlternarTema} />
+      <div className="topo-acoes">
+        <UsuarioLogado usuario={usuario} onSair={onSair} />
+        <BotaoTema tema={tema} onAlternar={onAlternarTema} />
+      </div>
       <main className="pagina">{children}</main>
     </div>
   );

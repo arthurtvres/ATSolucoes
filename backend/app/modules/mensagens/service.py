@@ -52,7 +52,7 @@ def atualizar_entregas(dias: int = 30) -> dict:
     Só consulta os que ainda não têm resposta, então é leve. Se o Brevo não responder
     para algum e-mail, ele continua pendente e é consultado de novo na próxima vez.
     """
-    desde = (datetime.now() - timedelta(days=dias)).isoformat(timespec="seconds")
+    desde = datetime.now() - timedelta(days=dias)
     pendentes = repository.aguardando_confirmacao(desde)
     atualizados = 0
     for envio in pendentes:
@@ -72,7 +72,7 @@ def _conferir_intervalo(cliente_id: int, modo_teste: bool):
     ultimo = repository.ultimos_envios(modo_teste).get(cliente_id)
     if not intervalo or not ultimo:
         return
-    cobrado_em = datetime.fromisoformat(ultimo["data_hora"])
+    cobrado_em = ultimo["data_hora"]
     liberado_em = cobrado_em.date() + timedelta(days=intervalo)
     if date.today() < liberado_em:
         raise EnvioRecusado(
@@ -118,7 +118,7 @@ def previa(cliente_id: int, empresa_id: int | None = None):
     return {k: e[k] for k in ("destino", "email_do_cliente", "modo_teste", "assunto", "texto", "html")}
 
 
-def enviar_email_cobranca(cliente_id: int, empresa_id: int | None = None):
+def enviar_email_cobranca(cliente_id: int, empresa_id: int | None = None, usuario: dict | None = None):
     """Envia a cobrança por e-mail e registra o resultado (dando certo ou não)."""
     e = preparar_email(cliente_id, empresa_id)
     _conferir_intervalo(cliente_id, e["modo_teste"])
@@ -126,7 +126,7 @@ def enviar_email_cobranca(cliente_id: int, empresa_id: int | None = None):
     total = float(sum(t["valor"] for t in e["titulos"]))
 
     registro = {
-        "data_hora": datetime.now().isoformat(timespec="seconds"),
+        "data_hora": datetime.now().replace(microsecond=0),
         "canal": "email",
         "cliente_id": cliente_id,
         "codigo_cliente": cliente["codigo"],
@@ -134,9 +134,11 @@ def enviar_email_cobranca(cliente_id: int, empresa_id: int | None = None):
         "empresa_id": empresa_id,
         "destino": e["destino"],
         "destino_real": e["email_do_cliente"],
-        "modo_teste": 1 if e["modo_teste"] else 0,
+        "modo_teste": bool(e["modo_teste"]),
         "qtd_titulos": len(e["titulos"]),
         "total": total,
+        "usuario_id": usuario["id"] if usuario else None,
+        "usuario_nome": usuario["nome"] if usuario else None,
     }
 
     try:
@@ -182,7 +184,7 @@ def metricas(cliente_id: int | None = None):
         item = por_titulo.setdefault(
             linha["titulo"], {"valor": linha["valor"], "cliente_id": linha["cliente_id"], "envios": []}
         )
-        item["envios"].append(datetime.fromisoformat(linha["data_hora"]).date())
+        item["envios"].append(linha["data_hora"].date())
         info = clientes_info.setdefault(
             linha["cliente_id"],
             {"codigo": linha["codigo_cliente"], "cliente": linha["cliente"], "envios": set()},

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from app.modules.mensagens import service
 
@@ -29,9 +29,9 @@ def previa_email(cliente_id: int, empresa_id: int | None = None):
 
 
 @router.post("/email/clientes/{cliente_id}")
-def enviar_email(cliente_id: int, empresa_id: int | None = None):
+def enviar_email(request: Request, cliente_id: int, empresa_id: int | None = None):
     try:
-        return service.enviar_email_cobranca(cliente_id, empresa_id)
+        return service.enviar_email_cobranca(cliente_id, empresa_id, request.state.usuario)
     except (service.NaoEncontrado, service.EnvioRecusado, service.ErroEnvio) as erro:
         raise _erro_para_http(erro) from None
 

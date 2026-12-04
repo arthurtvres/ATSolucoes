@@ -6,7 +6,7 @@ gera o PDF dos títulos de cada cliente e (em construção) envia a cobrança po
 - **Backend:** Python + FastAPI (pasta `backend`)
 - **Frontend:** React + Vite (pasta `frontend`)
 - **Banco do ERP:** PostgreSQL — o sistema **só lê**, nunca grava
-- **Banco local:** SQLite em `backend/data/cobranca.db` — configurações e registro de envios
+- **Banco do sistema:** Postgres no Supabase (`SISTEMA_DB_*` no `.env`) — configurações, clientes bloqueados e histórico de envios. As tabelas são criadas sozinhas quando o backend sobe.
 
 ---
 
@@ -53,7 +53,15 @@ npm install
 ```
 
 3. **Configuração:** copie `backend/.env.example` para `backend/.env` e preencha
-   o banco e a chave do Brevo. O `.env` guarda senhas e **nunca** vai para o git.
+   o banco do ERP, o banco do sistema (Supabase), a chave do Brevo e a `SESSAO_CHAVE`.
+   O `.env` guarda senhas e **nunca** vai para o git.
+
+4. **Primeiro usuário** (dentro da pasta backend):
+   ```powershell
+   .\.venv\Scripts\python.exe -m app.scripts.criar_usuario
+   ```
+   Pede nome, e-mail e senha (a senha não aparece na tela). Para trocar a senha de alguém,
+   acrescente `--senha` no fim do comando.
 
 ---
 
@@ -62,6 +70,8 @@ npm install
 - **Modo teste do e-mail:** vem **ligado**. Enquanto estiver ligado, nenhum e-mail
   vai para cliente: tudo vai para `cobranca@autoeauto.com.br`. Para desligar,
   `EMAIL_MODO_TESTE=false` no `.env` (e reinicie o backend).
+- **Login:** todas as telas e rotas exigem login. A senha é guardada só como hash bcrypt.
+  A sessão dura 8 horas. Depois de 5 senhas erradas, o usuário espera 5 minutos.
 - **Dias para cobrar:** muda na própria tela, aba **Configuração**.
 - **Banco do ERP é somente leitura:** a conexão abre com `default_transaction_read_only=on`.
   Nada do sistema é gravado no banco da empresa.
@@ -70,7 +80,7 @@ npm install
 
 ```
 backend/app/
-├── core/        configuração, conexão com o ERP, banco local
+├── core/        configuração, conexão com o ERP, banco do sistema (Supabase)
 └── modules/     um módulo por assunto (titulos, clientes, empresas,
                  configuracoes, relatorios). Cada um tem:
                  router.py (rotas) → service.py (regras, porta pública) → repository.py (SQL)

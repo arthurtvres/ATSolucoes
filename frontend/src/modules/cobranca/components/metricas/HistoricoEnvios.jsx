@@ -129,6 +129,7 @@ export default function HistoricoEnvios({ clienteId }) {
                   <th>Situação</th>
                   <th>Entrega</th>
                   <th>Tipo</th>
+                  <th>Enviado por</th>
                 </tr>
               </thead>
               <tbody>
@@ -160,12 +161,13 @@ export default function HistoricoEnvios({ clienteId }) {
                       )}
                     </td>
                     <td>
-                      {e.modo_teste === 1 ? (
+                      {e.modo_teste ? (
                         <span className="chip-status teste">Teste</span>
                       ) : (
                         <span className="chip-status real">Real</span>
                       )}
                     </td>
+                    <td>{e.usuario_nome ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
